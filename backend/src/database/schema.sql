@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS applications (
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  company         VARCHAR(160)  NOT NULL,
+  title           VARCHAR(200)  NOT NULL,
+  url             VARCHAR(1000) NULL,
+  location        VARCHAR(160)  NULL,
+  work_mode       ENUM('remote','hybrid','onsite') NULL,
+  seniority       VARCHAR(60)   NULL,
+  salary_range    VARCHAR(120)  NULL,
+  source          VARCHAR(80)   NULL,
+  status          ENUM('saved','applied','screening','interview','technical_test','offer','hired','rejected','withdrawn','closed') NOT NULL DEFAULT 'applied',
+  applied_at      DATE          NULL,
+  next_action     VARCHAR(255)  NULL,
+  next_action_at  DATETIME      NULL,
+  description     MEDIUMTEXT    NULL,
+  notes           TEXT          NULL,
+  tracking_enabled TINYINT(1)   NOT NULL DEFAULT 1,
+  page_hash       CHAR(64)      NULL,
+  page_snapshot   MEDIUMTEXT    NULL,
+  last_checked_at DATETIME      NULL,
+  last_check_status VARCHAR(40) NULL,
+  created_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_status (status),
+  INDEX idx_company (company),
+  INDEX idx_next_action (next_action_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS application_events (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  application_id INT UNSIGNED NOT NULL,
+  type           ENUM('created','status_change','note','interview','email','contact','page_change','posting_closed','check_error','task') NOT NULL,
+  title          VARCHAR(255) NOT NULL,
+  description    TEXT NULL,
+  metadata       JSON NULL,
+  author         ENUM('user','claude','system') NOT NULL DEFAULT 'user',
+  occurred_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_app (application_id, occurred_at),
+  CONSTRAINT fk_events_application FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
