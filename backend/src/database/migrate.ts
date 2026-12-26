@@ -1,13 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
+import { dbConnectionOptions } from '../config/database.js';
 import { env } from '../config/env.js';
 
 async function migrate() {
   const conn = await mysql.createConnection({
-    host: env.DB_HOST,
-    port: env.DB_PORT,
-    user: env.DB_USER,
-    password: env.DB_PASSWORD,
+    ...dbConnectionOptions,
     multipleStatements: true,
   });
   await conn.query(

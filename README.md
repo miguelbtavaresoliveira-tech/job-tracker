@@ -28,6 +28,11 @@ Edite `backend/.env` com o usuário e senha do seu MySQL, depois crie o banco e 
 npm run db:migrate
 ```
 
+> **Erro `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`?** O MySQL 8 usa o login `caching_sha2_password`,
+> que, sem TLS, precisa buscar a chave do servidor. Confira se o seu `backend/.env` tem
+> `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` (já vem no `.env.example`). A opção só vale quando
+> `DB_HOST` é `localhost`/`127.0.0.1`. Para um MySQL em outra máquina, use TLS.
+
 ## Rodando
 
 Em um terminal:
